@@ -38,6 +38,12 @@ Todas as tabelas de clínica passam a ter `tenant_id`. Uma trait `BelongsToTenan
 - Arquivo: `app/Tenancy/TenantScope.php`.
 - Rastro: `contexto/atas/2022-05-20-reuniao-tenancy.md` (opções avaliadas e escolha) e `docs/postmortems/2022-04-12-deploy-travado.md`.
 
+## Divergência entre fontes
+
+As fontes divergem sobre o **motivo** da unificação. A ata de 20/05/2022 registra explicitamente que a economia de RDS foi "efeito colateral" e **não** o motivo ("Rafael pediu para não vender a mudança internamente como economia, porque o motivo é o deploy"). Já o canal `#geral` (`contexto/slack/geral.md`, 2023-10-17) traz a Helena afirmando que "a unificação do banco foi pra economizar no RDS", com o Thiago confirmando que "a conta caiu bastante depois disso".
+
+Adotei a **ata**: é o registro contemporâneo da própria reunião de decisão e é explícita sobre o motivo (o deploy), enquanto a fala do `#geral` é uma leitura retrospectiva feita um ano depois, em contexto de apresentação comercial ao conselho.
+
 ## Relações
 
 - **supersedes** [ADR-002](ADR-002-isolamento-por-schema.md).
