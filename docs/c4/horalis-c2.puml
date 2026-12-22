@@ -1,0 +1,39 @@
+@startuml horalis-c2
+!include <C4/C4_Container>
+
+title C2 — Containers do Horalis (estado atual)
+
+Person(recepcionista, "Recepcionista", "Opera agenda, pacientes e agendamentos")
+Person(paciente, "Paciente", "Usa o app do paciente")
+
+System_Boundary(horalis, "Horalis") {
+  Container(nginx, "Nginx", "Reverse proxy e servidor web", "nginx")
+  Container(app, "Aplicação Laravel", "Painel Blade + API /api/v1", "PHP 8.2 / Laravel 10")
+  Container(worker, "Worker", "Consome a fila de lembretes", "PHP (queue:work)")
+  Container(scheduler, "Scheduler", "Agenda lembretes:enfileirar", "PHP (schedule:work)")
+  Container(postgres, "PostgreSQL", "Dados relacionais com tenant_id", "Postgres 16 / RDS")
+  Container(redis, "Redis", "Fila, sessões e cache", "Redis 7 / ElastiCache")
+  Container(s3, "S3", "Armazenamento de anexos", "AWS S3 / s3mock")
+}
+
+System_Ext(whatsapp, "WhatsApp Cloud API", "Canal principal de lembretes")
+System_Ext(twilio, "Twilio", "SMS — fallback de lembretes")
+System_Ext(sentry, "Sentry", "Observabilidade de erros")
+
+Rel(recepcionista, nginx, "Usa o painel web", "HTTPS")
+Rel(paciente, nginx, "Usa o app", "HTTPS/JSON")
+Rel(nginx, app, "Encaminha requisições", "FastCGI")
+Rel(app, postgres, "Lê/grava dados", "SQL/TCP")
+Rel(app, redis, "Sessões e cache", "Redis protocol")
+Rel(app, s3, "Lê/grava anexos", "HTTPS/SDK")
+Rel(worker, redis, "Consome a fila", "Redis protocol")
+Rel(worker, postgres, "Lê/grava dados", "SQL/TCP")
+Rel(worker, whatsapp, "Envia lembrete", "HTTPS")
+Rel(worker, twilio, "Envia SMS (fallback)", "HTTPS")
+Rel(scheduler, postgres, "Seleciona agendamentos", "SQL/TCP")
+Rel(scheduler, redis, "Despacha jobs", "Redis protocol")
+Rel(app, sentry, "Reporta erros", "HTTPS")
+Rel(worker, sentry, "Reporta erros", "HTTPS")
+
+SHOW_LEGEND()
+@enduml
