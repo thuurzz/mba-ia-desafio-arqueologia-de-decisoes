@@ -1,0 +1,32 @@
+@startuml horalis-c3
+!include <C4/C4_Component>
+
+title C3 — Componentes do container "Aplicação Laravel" (estado atual)
+
+Container_Boundary(app, "Aplicação Laravel") {
+  Component(web_controllers, "Controllers do painel", "Agenda, Agendamento, Paciente, Profissional, Anexo, ListaEspera, Auth", "PHP / Laravel")
+  Component(api_controllers, "Controllers API V1", "Auth, Horario, Agendamento", "PHP / Laravel")
+  Component(middleware, "IdentificarTenant (middleware 'tenant')", "Resolve a clínica do usuário/token e define o tenant da requisição", "PHP Middleware")
+  Component(tenancy, "Tenancy", "TenantContext + TenantScope + trait BelongsToTenant", "PHP")
+  Component(anexos, "ArmazenamentoAnexos", "Upload no S3 e URL pré-assinada (10 min)", "PHP")
+  Component(criptografia, "HashCpf", "Hash HMAC-SHA256 para busca por CPF", "PHP")
+  Component(lembretes, "Lembretes", "CanalLembrete + FabricaDeCanais + CanalComFallback", "PHP")
+  Component(jobs, "EnviarLembreteAgendamento", "Job de envio de lembrete (fila notificacoes)", "Job")
+  Component(models, "Models (Eloquent)", "Agendamento, Paciente, Profissional, Servico, Anexo, ...", "Eloquent")
+  Component(views, "Views Blade", "Telas do painel (agenda, pacientes, agendamentos)", "Blade")
+}
+
+Rel(web_controllers, models, "Usa os models", "")
+Rel(web_controllers, views, "Renderiza as views", "")
+Rel(api_controllers, models, "Usa os models", "")
+Rel(web_controllers, middleware, "Passa pela autenticação + tenant", "")
+Rel(api_controllers, middleware, "Passa por auth:sanctum + tenant", "")
+Rel(middleware, tenancy, "Define o tenant no TenantContext", "")
+Rel(models, tenancy, "Aplica TenantScope/BelongsToTenant", "")
+Rel(web_controllers, anexos, "Grava anexo / gera URL de download", "")
+Rel(web_controllers, criptografia, "Busca paciente por CPF (hash)", "")
+Rel(jobs, lembretes, "Envia pelo canal configurado", "")
+Rel(jobs, models, "Lê agendamento", "")
+
+SHOW_LEGEND()
+@enduml
